@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IEEE Student Branch Portal</title>
+    <style>
+        /* 🎨 GLOBAL DESIGN SYSTEM */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f9;
+            color: #212529;
+        }
+        
+        /* 🗺️ NAVIGATION SYSTEM */
+        .navbar {
+            background-color: #00629b;
+            padding: 12px 5px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .navbar button {
+            background: none;
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 13px;
+            margin: 0 3px;
+            padding: 5px 0;
+            cursor: pointer;
+        }
+        
+        /* 📦 ROUTING: PAGE VIEW CONTROLLERS */
+        .page-view { display: none; padding: 20px; }
+        .page-view.active { display: block; }
+
+        /* 🏠 HOME & HERO STYLES */
+        .hero-section {
+            background: linear-gradient(135deg, #00629b, #003366);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .hero-btn {
+            background-color: #ffc107;
+            border: none;
+            border-radius: 4px;
+            color: #212529;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 12px 24px;
+            margin: 15px 0;
+            cursor: pointer;
+        }
+        .home-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* 📅 EVENTS STYLES */
+        .filter-section, .tab-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .filter-btn, .tab-btn {
+            padding: 8px 16px;
+            margin: 4px;
+            border: 1px solid #00629b;
+            background: white;
+            color: #00629b;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .filter-btn.active, .tab-btn.active {
+            background: #00629b;
+            color: white;
+        }
+        .event-card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 5px solid #00629b;
+        }
+        .event-card.upcoming { border-left-color: #28a745; }
+        .event-card.ongoing { border-left-color: #007bff; }
+        .event-card.past { border-left-color: #dc3545; }
+
+        /* 👥 EXECOM & MEMBER CARD STYLES */
+        .committee-container { display: none; }
+        .committee-container.active-view { display: block; }
+        .member-card {
+            background: white;
+            padding: 20px;
+            margin: 15px auto;
+            max-width: 320px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .member-avatar {
+            width: 80px;
+            height: 80px;
+            background-color: #e0e0e0;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            line-height: 80px;
+            font-size: 30px;
+        }
+
+        /* 🏛️ SOCIETY GRID STYLES */
+        .society-grid { display: grid; grid-template-columns: 1fr; gap: 15px; margin-top: 15px; }
+        .society-box { background: #eef5f9; padding: 15px; border-radius: 6px; text-align: center; border: 1px solid #d0e0eb; }
+
+        /* ⏳ TIMELINE STYLES */
+        .timeline { border-left: 3px solid #00629b; padding-left: 20px; margin-left: 10px; }
+        .timeline-item { margin-bottom: 25px; position: relative; }
+        .timeline-item::before { content: '•'; position: absolute; left: -27px; top: -6px; color: #00629b; font-size: 28px; }
+        .timeline-year { font-weight: bold; color: #00629b; }
+
+        /* 🏆 AWARDS STYLES */
+        .awards-grid { display: flex; flex-direction: column; gap: 15px; margin-top: 15px; }
+        .award-card { background: white; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-top: 4px solid #ffc107; }
+        .award-icon { font-size: 32px; margin-bottom: 10px; }
+
+        /* 📞 CONTACT STYLES */
+        .contact-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .map-placeholder { background-color: #e0e0e0; height: 150px; display: flex; justify-content: center; align-items: center; border-radius: 6px; margin: 15px 0; color: #555; font-weight: bold; }
+
+        /* 🔑 AUTHENTICATION FORM STYLES */
+        .login-box {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            max-width: 340px;
+            margin: 30px auto;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .submit-btn { width: 100%; padding: 12px; background: #00629b; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        
+        /* 👣 FOOTER STYLES */
+        .footer-section { background-color: #212529; color: #ced4da; padding: 20px; text-align: center; margin-top: 40px; font-size: 14px; }
+        .footer-links a { color: #ffc107; text-decoration: none; margin: 0 10px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <button onclick="navigateTo('home')">Home</button>
+        <button onclick="navigateTo('events')">Events</button>
+        <button onclick="navigateTo('execom')">ExeCom</button>
+        <button onclick="navigateTo('societies')">Societies</button>
+        <button onclick="navigateTo('history')">History</button>
+        <button onclick="navigateTo('awards')">Awards</button>
+        <button onclick="navigateTo('contact')">Contact</button>
+        <button onclick="navigateTo('login')">Portal</button>
+    </nav>
+
+    <section id="home" class="page-view active">
+        <div class="hero-section">
+            <h1>Welcome to IEEE Student Branch</h1>
+            <p>Advancing Technology for Humanity</p>
+            <button class="hero-btn" onclick="navigateTo('login')">Join IEEE</button>
+            <h3>🎯 Next Milestone Event</h3>
+            <p id="countdown-timer">Calculating remaining time...</p>
+        </div>
+        <div class="home-card">
+            <h2>About IEEE Globally</h2>
+            <p>IEEE is the world's largest technical professional organization dedicated to advancing technology for the benefit of humanity.</p>
+        </div>
+    </section>
+
+    <section id="events" class="page-view">
+        <h2>Branch Events Tracker</h2>
+        <div class="filter-section">
+            <button class="filter-btn active" onclick="applyEventFilter(event, 'all')">All</button>
+            <button class="filter-btn" onclick="applyEventFilter(event, 'upcoming')">Upcoming</button>
+            <button class="filter-btn" onclick="applyEventFilter(event, 'ongoing')">Ongoing</button>
+            <button class="filter-btn" onclick="applyEventFilter(event, 'past')">Past</button>
+        </div>
+        <div id="events-list">
+            <div class="event-card upcoming"><h3>🤖 TechInnova 2026</h3><p>Category: Upcoming | Mode: On-Campus</p></div>
+            <div class="event-card ongoing"><h3>💻 National Flagship Hackathon</h3><p>Category: Ongoing | Mode: Hybrid</p></div>
+            <div class="event-card past"><h3>📢 EV Systems Core Seminar</h3><p>Category: Past | Mode: Virtual</p></div>
+        </div>
+    </section>
+
+    <section id="execom" class="page-view">
+        <h2>Executive Committee</h2>
+        <div class="tab-section">
+            <button class="tab-btn active" onclick="toggleExeComYear(event, 'view2026')">2026 Panel</button>
+            <button class="tab-btn" onclick="toggleExeComYear(event, 'view2025')">2025 Panel</button>
+        </div>
+        
+        <div id="view2026" class="committee-container active-view">
+            <div class="member-card">
+                <div class="member-avatar">👤</div>
+                <h3>Alex Morgan</h3>
+                <p><strong>Role:</strong> Student Branch Chair</p>
+                <p>Computer Science & Engineering</p>
+                <p><a href="#">LinkedIn</a> | <a href="#">IEEE Profile</a></p>
+            </div>
+        </div>
+
+        <div id="view2025" class="committee-container">
+            <div class="member-card">
+                <div class="member-avatar">👤</div>
+                <h3>Sam Wilson</h3>
+                <p><strong>Role:</strong> Former Chair</p>
+                <p>Electrical Engineering</p>
+                <p><a href="#">LinkedIn</a> | <a href="#">IEEE Profile</a></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="societies" class="page-view">
+        <h2>IEEE Technical Societies</h2>
+        <div class="society-grid">
+            <div class="society-box">
+                <h3>💻 Computer Society (CS)</h3>
+                <p>Focusing on computing design, software development, and networks.</p>
+            </div>
+            <div class="society-box">
+                <h3>⚡ Power & Energy Society (PES)</h3>
+                <p>Focusing on electric power generation, transmission, and alternative systems.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="history" class="page-view">
+        <h2>Our Journey Timeline</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-year">2020</div>
+                <p><strong>Official Launch:</strong> Branch established with an initial intake of pioneering members.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2023</div>
+                <p><strong>Milestone:</strong> Awarded best emerging student branch within our section framework.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="awards" class="page-view">
+        <h2>Awards & Achievements</h2>
+        <div class="awards-grid">
+            <div class="award-card">
+                <div class="award-icon">🥇</div>
+                <h3>Outstanding Chapter Performance</h3>
+                <p>Recognized for exceptional technical activities and member engagement.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="page-view">
+        <h2>Contact Our Branch</h2>
+        <div class="contact-card">
+            <p><strong>📍 Location:</strong> IEEE Student Branch Room, Main Academic Block</p>
+            <p><strong>✉️ Email:</strong> ieee-studentbranch@college.edu</p>
+            <div class="map-placeholder">
+                <p>🗺️ [Interactive Campus Map Layer]</p>
+            </div>
+            <h3>Follow Us</h3>
+            <p><a href="#">LinkedIn</a> | <a href="#">Instagram</a></p>
+        </div>
+    </section>
+
+    <section id="login" class="page-view">
+        <div class="login-box">
+            <h2>Portal Authentication</h2>
+            <!-- 🔄 Form action replaced with our validation function -->
+            <form onsubmit="loginUser(event)">
+                <div class="form-group">
+                    <label>Access Role Type</label>
+                    <select id="access-role" onchange="checkLoginFields()">
+                        <option value="admin">Faculty / Administrator</option>
+                        <option value="execom">ExeCom Officer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Username / Email</label>
+                    <!-- 🆔 Added id="username" -->
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label>Secret Password</label>
+                    <!-- 🆔 Added id="password" -->
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                <div class="form-group" id="role-field" style="display: none;">
+                    <label>Assigned Executive Responsibility</label>
+                    <select>
+                        <option>Chairperson</option>
+                        <option>Secretary</option>
+                        <option>Treasurer</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-btn">Authorize Session</button>
+            </form>
+        </div>
+    </section>
+
+    <footer class="footer-section">
+        <p>© 2026 IEEE Student Branch. All Rights Reserved.</p>
+        <div class="footer-links">
+            <a href="#" onclick="navigateTo('home')">Home</a> | 
+            <a href="https://www.ieee.org" target="_blank">IEEE Global</a>
+        </div>
+    </footer>
+
+    <script>
+        function navigateTo(pageId) {
+            const views = document.querySelectorAll('.page-view');
+            views.forEach(view => view.classList.remove('active'));
+            
+            const targetView = document.getElementById(pageId);
+            if (targetView) targetView.classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        /* 🔑 NEW: SINGLE CREDENTIAL VALIDATION FUNCTION */
+        function loginUser(event) {
+            event.preventDefault(); // Prevents the page from reloading
+            
+            // Get values from the inputs
+            const userField = document.getElementById('username').value;
+            const passField = document.getElementById('password').value;
+            
+            // 🛠️ DEFINE YOUR TARGET CREDENTIALS HERE
+            const correctUsername = "Vivek";
+            const correctPassword = "ieee@2026";
+            
+            // Check if they match
+            if (userField === correctUsername && passField === correctPassword) {
+                alert("Access Granted! Welcome to the IEEE Portal.");
+                navigateTo('home'); // Redirects back to homepage on success
+            } else {
+                alert("Access Denied! Invalid username or password.");
+            }
+        }
+
+        function applyEventFilter(event, category) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            const cards = document.querySelectorAll('.event-card');
+            cards.forEach(card => {
+                if (category === 'all' || card.classList.contains(category)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function toggleExeComYear(event, containerId) {
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            const blocks = document.querySelectorAll('.committee-container');
+            blocks.forEach(block => block.classList.remove('active-view'));
+
+            document.getElementById(containerId).classList.add('active-view');
+        }
+
+        function checkLoginFields() {
+            const currentRole = document.getElementById('access-role').value;
+            const extraField = document.getElementById('role-field');
+            extraField.style.display = (currentRole === 'execom') ? 'block' : 'none';
+        }
+
+        const targetDate = new Date("May 25, 2026 23:59:59").getTime();
+        setInterval(() => {
+            const timeDifference = targetDate - new Date().getTime();
+            if (timeDifference <= 0) {
+                document.getElementById("countdown-timer").innerText = "Deadline Reached!";
+                return;
+            }
+            const d = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
+            const h = Math.floor((timeDifference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((timeDifference % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((timeDifference % (1000 * 60)) / 1000);
+            document.getElementById("countdown-timer").innerText = `${d}d ${h}h ${m}m ${s}s Remaining`;
+        }, 1000);
+    </script>
+</body>
+</html>
